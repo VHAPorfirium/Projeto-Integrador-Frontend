@@ -1,0 +1,16 @@
+<div class="location-selector">
+  <div class="input-row">
+    <input [formControl]="queryControl" type="text" placeholder="Buscar cidade..." />
+    <button type="button" (click)="useMyLocation()">Usar minha localização</button>
+  </div>
+  <div class="suggestions" *ngIf="suggestions.length">
+    <ul>
+      <li *ngFor="let c of suggestions" (click)="selectCity(c)">
+        {{ c.name }} - {{ c.state }}, {{ c.country }}
+      </li>
+    </ul>
+  </div>
+  <div class="loading" *ngIf="loading">Carregando...</div>
+</div>
+
+

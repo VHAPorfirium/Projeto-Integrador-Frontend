@@ -1,0 +1,11 @@
+node_modules
+npm-debug.log
+.npmrc
+.git
+.gitignore
+dist
+.angular
+.cache
+.DS_Store
+
+
