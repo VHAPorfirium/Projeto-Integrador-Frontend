@@ -1,0 +1,29 @@
+<div class="dashboard">
+  <app-location-selector
+    (citySelected)="onCitySelected($event)"
+    (locationRequested)="onLocationRequested($event)"
+  ></app-location-selector>
+
+  <div class="status-row" *ngIf="!loadingSummary; else summaryLoading">
+    <app-current-status-card [summary]="summary"></app-current-status-card>
+    <app-recommendation-cards [recommendations]="summary?.recommendations"></app-recommendation-cards>
+  </div>
+  <ng-template #summaryLoading>
+    <div class="loading">Carregando resumo...</div>
+  </ng-template>
+  <div class="error" *ngIf="error">{{ error }}</div>
+
+  <div class="content-grid">
+    <app-time-series-chart
+      [airSeries]="airSeries"
+      [weatherSeries]="weatherSeries"
+    ></app-time-series-chart>
+
+    <app-map-view
+      [points]="mapPoints"
+      (cityClicked)="onMarkerCitySelected($event)"
+    ></app-map-view>
+  </div>
+</div>
+
+
