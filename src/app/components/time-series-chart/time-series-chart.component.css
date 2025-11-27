@@ -1,0 +1,38 @@
+.chart-container {
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 0.75rem;
+  background: #fff;
+}
+
+.metric-selector {
+  margin-bottom: 0.5rem;
+}
+
+.chart-fallback {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 12px;
+  max-height: 240px;
+  overflow: auto;
+  background: #fafafa;
+  border: 1px dashed #e0e0e0;
+  border-radius: 6px;
+  padding: 0.5rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  padding: 2px 0;
+}
+
+.x {
+  color: #666;
+}
+
+.y {
+  font-weight: 600;
+}
+
+

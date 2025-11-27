@@ -1,0 +1,10 @@
+<div class="recommendations" *ngIf="recommendations?.length; else noRecs">
+  <div class="card" *ngFor="let rec of recommendations">
+    {{ rec }}
+  </div>
+  </div>
+<ng-template #noRecs>
+  <div class="empty">Sem recomendações.</div>
+</ng-template>
+
+

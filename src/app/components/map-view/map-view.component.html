@@ -1,0 +1,14 @@
+<div class="map-container">
+  <div class="placeholder">
+    <div class="header">Mapa (placeholder)</div>
+    <ul class="list">
+      <li *ngFor="let p of points" (click)="select(p)">
+        <span class="name">{{ p.name }}</span>
+        <span class="aqi">{{ p.aqiCategory }} ({{ p.aqiValue }})</span>
+      </li>
+    </ul>
+    <div class="hint">A visualização será substituída por Leaflet.</div>
+  </div>
+</div>
+
+

@@ -1,0 +1,13 @@
+version: '3.8'
+services:
+  web:
+    build: .
+    ports:
+      - "4000:4000"
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+    # If you need to customize API base URL at runtime, switch to APP_CONFIG
+    # and load it in the app; for now we use environment.ts pointing to localhost:8080
+
+

@@ -1,0 +1,21 @@
+<div class="chart-container">
+  <div class="metric-selector">
+    <label>Métrica:</label>
+    <select [(ngModel)]="metric">
+      <option>AQI</option>
+      <option>PM25</option>
+      <option>PM10</option>
+      <option>Temperature</option>
+      <option>Humidity</option>
+    </select>
+  </div>
+
+  <div class="chart-fallback">
+    <div class="row" *ngFor="let p of displayed">
+      <span class="x">{{ p.x }}</span>
+      <span class="y">{{ p.y ?? '—' }}</span>
+    </div>
+  </div>
+</div>
+
+
