@@ -2,11 +2,22 @@
   <div class="input-row">
     <input [formControl]="queryControl" type="text" placeholder="Buscar cidade..." />
     <button type="button" (click)="useMyLocation()">Usar minha localização</button>
+    <button type="button" (click)="toggleCapitals()">
+      {{ showCapitals ? 'Ocultar capitais' : 'Capitais do Brasil' }}
+    </button>
   </div>
   <div class="suggestions" *ngIf="suggestions.length">
     <ul>
       <li *ngFor="let c of suggestions" (click)="selectCity(c)">
         {{ c.name }} - {{ c.state }}, {{ c.country }}
+      </li>
+    </ul>
+  </div>
+  <div class="capitals" *ngIf="showCapitals">
+    <div class="title">Capitais do Brasil</div>
+    <ul>
+      <li *ngFor="let c of capitals" (click)="selectCity(c)">
+        {{ c.name }} - {{ c.state }}
       </li>
     </ul>
   </div>
