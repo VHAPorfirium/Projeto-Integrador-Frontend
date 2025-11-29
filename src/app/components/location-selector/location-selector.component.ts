@@ -17,6 +17,8 @@ export class LocationSelectorComponent implements OnInit, OnDestroy {
 
   queryControl = new FormControl<string>('', { nonNullable: true });
   suggestions: City[] = [];
+  capitals: City[] = [];
+  showCapitals = false;
   loading = false;
   private readonly cityService = inject(CityService);
   private readonly destroy$ = new Subject<void>();
@@ -60,6 +62,23 @@ export class LocationSelectorComponent implements OnInit, OnDestroy {
       },
       () => {}
     );
+  }
+
+  toggleCapitals(): void {
+    this.showCapitals = !this.showCapitals;
+    if (this.showCapitals && this.capitals.length === 0) {
+      this.loading = true;
+      this.cityService.getCapitals().subscribe({
+        next: (caps) => {
+          this.capitals = caps ?? [];
+          this.loading = false;
+        },
+        error: () => {
+          this.capitals = [];
+          this.loading = false;
+        }
+      });
+    }
   }
 
   ngOnDestroy(): void {
