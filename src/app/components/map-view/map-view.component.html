@@ -4,7 +4,7 @@
     <ul class="list">
       <li *ngFor="let p of points" (click)="select(p)">
         <span class="name">{{ p.name }}</span>
-        <span class="aqi">{{ p.aqiCategory }} ({{ p.aqiValue }})</span>
+        <span class="aqi">{{ p.aqiCategory || '—' }} ({{ p.aqiValue ?? '—' }})</span>
       </li>
     </ul>
     <div class="hint">A visualização será substituída por Leaflet.</div>
