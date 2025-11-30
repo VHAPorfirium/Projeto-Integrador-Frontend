@@ -23,7 +23,7 @@ export interface AirQualityDataPoint {
 }
 
 export interface WeatherDataPoint {
-  timestamp: string; // ISO string
+  timestamp: string;
   temperature?: number;
   humidity?: number;
   pressure?: number;
