@@ -47,6 +47,8 @@ export class LocationSelectorComponent implements OnInit, OnDestroy {
 
   queryControl = new FormControl<string>('', { nonNullable: true });
   suggestions: City[] = [];
+  capitals: City[] = [];
+  showCapitals = false;
   loading = false;
   readonly quickSelectionCities = BRAZILIAN_CAPITALS;
   private readonly cityService = inject(CityService);
@@ -121,6 +123,23 @@ export class LocationSelectorComponent implements OnInit, OnDestroy {
         this.loading = false;
       })
     );
+  }
+
+  toggleCapitals(): void {
+    this.showCapitals = !this.showCapitals;
+    if (this.showCapitals && this.capitals.length === 0) {
+      this.loading = true;
+      this.cityService.getCapitals().subscribe({
+        next: (caps) => {
+          this.capitals = caps ?? [];
+          this.loading = false;
+        },
+        error: () => {
+          this.capitals = [];
+          this.loading = false;
+        }
+      });
+    }
   }
 
   ngOnDestroy(): void {

@@ -15,11 +15,14 @@ export class DashboardPageComponent implements OnInit, OnDestroy {
   private readonly dashboard = inject(DashboardService);
   private readonly series = inject(TimeSeriesService);
   private readonly map = inject(MapService);
+  private readonly openWeather = inject(OpenWeatherService);
+  readonly useOpenWeatherOnly = environment.useOpenWeatherOnly === true;
 
   summary?: SummaryResponse | null;
   mapPoints: MapPoint[] = [];
   airSeries: AirQualityPoint[] = [];
   weatherSeries: WeatherPoint[] = [];
+  openWeatherCurrent?: OpenWeatherCurrentResponse | null;
   loadingSummary = false;
   loadingSeries = false;
   loadingMap = false;
@@ -33,33 +36,65 @@ export class DashboardPageComponent implements OnInit, OnDestroy {
   private mapSub?: Subscription;
 
   ngOnInit(): void {
-    this.fetchMapPoints();
+    if (!this.useOpenWeatherOnly) {
+      this.fetchMapPoints();
+    }
+		// Padrão: Goiânia ao iniciar
+		if (this.useOpenWeatherOnly) {
+      this.fetchOpenWeather(-16.6869, -49.2648);
+    } else {
+      this.loadSummaryByLocation(-16.6869, -49.2648);
+    }
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         pos => {
-          this.loadSummaryByLocation(pos.coords.latitude, pos.coords.longitude);
+          if (this.useOpenWeatherOnly) {
+            this.fetchOpenWeather(pos.coords.latitude, pos.coords.longitude);
+          } else {
+            this.loadSummaryByLocation(pos.coords.latitude, pos.coords.longitude);
+          }
         },
-        () => {}
+        () => {
+					// keep default Goiânia if geolocation not allowed
+        }
       );
     }
   }
 
   onCitySelected(city: City): void {
     this.selectedCityId = city.id;
-    this.loadSummaryByCityId(city.id);
+    if (city.latitude != null && city.longitude != null) {
+      if (this.useOpenWeatherOnly) {
+        this.fetchOpenWeather(city.latitude, city.longitude);
+      } else {
+        this.loadSummaryByLocation(city.latitude, city.longitude);
+      }
+    } else {
+      if (!this.useOpenWeatherOnly) {
+        this.loadSummaryByCityId(city.id);
+      }
+    }
   }
 
   onLocationRequested(loc: { lat: number; lon: number }): void {
-    this.loadSummaryByLocation(loc.lat, loc.lon);
+    if (this.useOpenWeatherOnly) {
+      this.fetchOpenWeather(loc.lat, loc.lon);
+    } else {
+      this.loadSummaryByLocation(loc.lat, loc.lon);
+    }
   }
 
   onMarkerCitySelected(cityId: string | number): void {
     this.selectedCityId = cityId;
-    this.loadSummaryByCityId(cityId);
+    if (!this.useOpenWeatherOnly) {
+      this.loadSummaryByCityId(cityId);
+    }
   }
 
   private loadSummaryByCityId(cityId: number | string): void {
-    this.summarySub?.unsubscribe();
+    if (this.useOpenWeatherOnly) {
+      return;
+    }
     this.loadingSummary = true;
     this.error = null;
     this.summarySub = this.dashboard.getSummaryByCityId(cityId).subscribe({
@@ -76,7 +111,13 @@ export class DashboardPageComponent implements OnInit, OnDestroy {
   }
 
   private loadSummaryByLocation(lat: number, lon: number): void {
-    this.summarySub?.unsubscribe();
+    if (this.useOpenWeatherOnly) {
+      this.loadingSummary = true;
+      this.error = null;
+      this.fetchOpenWeather(lat, lon);
+      this.loadingSummary = false;
+      return;
+    }
     this.loadingSummary = true;
     this.error = null;
     this.summarySub = this.dashboard.getSummaryByLocation(lat, lon).subscribe({
@@ -96,7 +137,23 @@ export class DashboardPageComponent implements OnInit, OnDestroy {
     });
   }
 
+  private fetchOpenWeather(lat: number, lon: number): void {
+    this.openWeather.getCurrentWeather(lat, lon).subscribe({
+      next: (ow) => {
+        this.openWeatherCurrent = ow;
+        // Visível no console para inspeção da URL e dados
+        console.log('OpenWeather current', ow);
+      },
+      error: (err) => {
+        console.warn('Falha ao consultar OpenWeather', err);
+      }
+    });
+  }
+
   private loadSeries(cityId: number | string): void {
+    if (this.useOpenWeatherOnly) {
+      return;
+    }
     const to = new Date();
     const from = new Date(to.getTime() - 24 * 60 * 60 * 1000);
     const fromIso = from.toISOString();
@@ -125,6 +182,9 @@ export class DashboardPageComponent implements OnInit, OnDestroy {
   }
 
   private fetchMapPoints(): void {
+    if (this.useOpenWeatherOnly) {
+      return;
+    }
     this.loadingMap = true;
     this.mapSub = this.map.getMapPoints().subscribe({
       next: (pts) => {

@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { SummaryResponse } from '../../models/api-models';
+import { OpenWeatherCurrentResponse } from '../../services/openweather.service';
 
 @Component({
   selector: 'app-current-status-card',
@@ -9,6 +10,7 @@ import { SummaryResponse } from '../../models/api-models';
 })
 export class CurrentStatusCardComponent {
   @Input() summary?: SummaryResponse | null;
+  @Input() openWeather?: OpenWeatherCurrentResponse | null;
 }
 
 

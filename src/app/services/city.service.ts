@@ -8,10 +8,15 @@ import { City } from '../models/api-models';
 export class CityService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiBaseUrl}/public/cities`;
+  private readonly publicBase = `${environment.apiBaseUrl}/public`;
 
   searchCities(term: string): Observable<City[]> {
     const params = new HttpParams().set('query', term ?? '');
     return this.http.get<City[]>(`${this.baseUrl}/search`, { params });
+  }
+
+  getCapitals(): Observable<City[]> {
+    return this.http.get<City[]>(`${this.publicBase}/capitals`);
   }
 }
 

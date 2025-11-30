@@ -5,8 +5,14 @@
   ></app-location-selector>
 
   <div class="status-row" *ngIf="!loadingSummary; else summaryLoading">
-    <app-current-status-card [summary]="summary"></app-current-status-card>
-    <app-recommendation-cards [recommendations]="summary?.recommendations"></app-recommendation-cards>
+    <app-current-status-card
+      [summary]="useOpenWeatherOnly ? null : summary"
+      [openWeather]="useOpenWeatherOnly ? openWeatherCurrent : null"
+    ></app-current-status-card>
+    <app-recommendation-cards
+      *ngIf="!useOpenWeatherOnly"
+      [recommendations]="summary?.recommendations"
+    ></app-recommendation-cards>
   </div>
   <ng-template #summaryLoading>
     <div class="loading">Carregando resumo...</div>
@@ -15,11 +21,13 @@
 
   <div class="content-grid">
     <app-time-series-chart
+      *ngIf="!useOpenWeatherOnly"
       [airSeries]="airSeries"
       [weatherSeries]="weatherSeries"
     ></app-time-series-chart>
 
     <app-map-view
+      *ngIf="!useOpenWeatherOnly"
       [points]="mapPoints"
       (cityClicked)="onMarkerCitySelected($event)"
     ></app-map-view>

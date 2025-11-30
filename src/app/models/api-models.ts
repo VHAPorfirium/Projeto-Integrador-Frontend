@@ -39,8 +39,8 @@ export interface SummaryResponse {
     state: string;
     country: string;
   };
-  airQuality?: AirQualityDataPoint;
-  weather?: WeatherDataPoint;
+  airQuality?: AirQualityDataPoint | null;
+  weather?: WeatherDataPoint | null;
   recommendations: string[];
 }
 
@@ -62,8 +62,8 @@ export interface MapPoint {
   name: string;
   latitude: number;
   longitude: number;
-  aqiCategory: 'Bom' | 'Moderado' | 'Ruim' | 'Muito Ruim' | 'Perigoso' | string;
-  aqiValue: number;
+  aqiCategory?: 'Bom' | 'Moderado' | 'Ruim' | 'Muito Ruim' | 'Perigoso' | string;
+  aqiValue?: number;
 }
 
 
