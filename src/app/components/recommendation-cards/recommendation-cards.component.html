@@ -1,10 +1,24 @@
-<div class="recommendations" *ngIf="recommendations?.length; else noRecs">
-  <div class="card" *ngFor="let rec of recommendations">
-    {{ rec }}
-  </div>
-  </div>
+<div class="recommendations-card">
+  <header>
+    <div>
+      <p class="eyebrow">Recomendações oficiais</p>
+      <h3>Cuidados para hoje</h3>
+    </div>
+    <span class="badge" *ngIf="totalRecommendations as total">
+      {{ total }} {{ total === 1 ? 'item' : 'itens' }}
+    </span>
+  </header>
+
+  <ng-container *ngIf="totalRecommendations as total; else noRecs">
+    <div class="recommendations">
+      <article class="recommendation" *ngFor="let rec of (recommendations || []); let idx = index">
+      <span class="index">#{{ idx + 1 }}</span>
+      <p>{{ rec }}</p>
+      </article>
+    </div>
+  </ng-container>
+</div>
+
 <ng-template #noRecs>
-  <div class="empty">Sem recomendações.</div>
+  <div class="empty">Sem recomendações para este momento.</div>
 </ng-template>
-
-

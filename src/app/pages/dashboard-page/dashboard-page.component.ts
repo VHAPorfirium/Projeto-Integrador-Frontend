@@ -35,8 +35,7 @@ export class DashboardPageComponent implements OnInit {
     if (!this.useOpenWeatherOnly) {
       this.fetchMapPoints();
     }
-		// Padrão: Goiânia ao iniciar
-		if (this.useOpenWeatherOnly) {
+    if (this.useOpenWeatherOnly) {
       this.fetchOpenWeather(-16.6869, -49.2648);
     } else {
       this.loadSummaryByLocation(-16.6869, -49.2648);
@@ -51,7 +50,6 @@ export class DashboardPageComponent implements OnInit {
           }
         },
         () => {
-					// keep default Goiânia if geolocation not allowed
         }
       );
     }
@@ -120,7 +118,6 @@ export class DashboardPageComponent implements OnInit {
       next: (res) => {
         this.summary = res;
         this.loadingSummary = false;
-        // We don't know id from summary? It includes city.id; use it if present
         const id = res?.city?.id;
         if (id !== undefined && id !== null) {
           this.selectedCityId = id;
@@ -138,7 +135,6 @@ export class DashboardPageComponent implements OnInit {
     this.openWeather.getCurrentWeather(lat, lon).subscribe({
       next: (ow) => {
         this.openWeatherCurrent = ow;
-        // Visível no console para inspeção da URL e dados
         console.log('OpenWeather current', ow);
       },
       error: (err) => {
