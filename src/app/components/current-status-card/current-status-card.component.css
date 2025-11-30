@@ -42,11 +42,8 @@
   gap: 0.75rem;
 }
 
-/* AQI color helpers (basic) */
 .aqi.bom { background-color: #a8e6a1; }
 .aqi.moderado { background-color: #fff3a3; }
 .aqi.ruim { background-color: #ffd59e; }
 .aqi.muito-ruim { background-color: #ffb3b3; }
 .aqi.perigoso { background-color: #ff8a8a; color: #fff; }
-
-
