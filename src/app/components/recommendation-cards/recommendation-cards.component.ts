@@ -8,6 +8,10 @@ import { Component, Input } from '@angular/core';
 })
 export class RecommendationCardsComponent {
   @Input() recommendations: string[] | null | undefined = [];
+
+  get totalRecommendations(): number {
+    return this.recommendations?.length ?? 0;
+  }
 }
 
 
