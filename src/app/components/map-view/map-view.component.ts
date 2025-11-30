@@ -11,6 +11,7 @@ export class MapViewComponent {
   @Input() points: MapPoint[] = [];
   @Output() cityClicked = new EventEmitter<string | number>();
 
+  // Placeholder list; will be replaced by Leaflet map
   select(point: MapPoint): void {
     this.cityClicked.emit(point.cityId);
   }

@@ -1,8 +1,6 @@
 <div class="location-selector">
   <div class="input-row">
-    <input [formControl]="queryControl" type="text" placeholder="Buscar cidade..." (focus)="showQuickSelection()"
-      (keydown.enter)="manualSearch()" />
-    <button type="button" class="search-btn" (click)="manualSearch()">Buscar</button>
+    <input [formControl]="queryControl" type="text" placeholder="Buscar cidade..." />
     <button type="button" (click)="useMyLocation()">Usar minha localização</button>
     <button type="button" (click)="toggleCapitals()">
       {{ showCapitals ? 'Ocultar capitais' : 'Capitais do Brasil' }}
@@ -25,3 +23,5 @@
   </div>
   <div class="loading" *ngIf="loading">Carregando...</div>
 </div>
+
+

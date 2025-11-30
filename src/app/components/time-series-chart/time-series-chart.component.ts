@@ -12,6 +12,7 @@ export class TimeSeriesChartComponent implements OnChanges {
   @Input() weatherSeries: WeatherPoint[] = [];
   @Input() metric: 'AQI' | 'PM25' | 'PM10' | 'Temperature' | 'Humidity' = 'AQI';
 
+  // Placeholder rendering; will be replaced by ng2-charts later.
   displayed: { x: string; y: number | undefined }[] = [];
 
   ngOnChanges(changes: SimpleChanges): void {
