@@ -8,7 +8,7 @@ export interface City {
 }
 
 export interface AirQualityDataPoint {
-  timestamp: string; // ISO string
+  timestamp: string;
   aqiValue?: number;
   aqiCategory?: 'Bom' | 'Moderado' | 'Ruim' | 'Muito Ruim' | 'Perigoso' | string;
   mainPollutant?: string;
@@ -23,7 +23,7 @@ export interface AirQualityDataPoint {
 }
 
 export interface WeatherDataPoint {
-  timestamp: string; // ISO string
+  timestamp: string;
   temperature?: number;
   humidity?: number;
   pressure?: number;

@@ -1,5 +1,16 @@
-<div class="status-card" *ngIf="openWeather as ow; else summaryTpl">
-  <h2>{{ ow.name }} <span *ngIf="ow.sys?.country">- {{ ow.sys?.country }}</span></h2>
+<div class="status-card" *ngIf="summary as s">
+  <h2>{{ s.city.name }} - {{ s.city.state }}, {{ s.city.country }}</h2>
+  <div class="aqi-row">
+    <div class="aqi-value" [class]="'aqi ' + ((s.airQuality?.aqiCategory || '').toLowerCase().replace(' ', '-'))">
+      <div class="label">AQI</div>
+      <div class="value">{{ s.airQuality?.aqiValue ?? '—' }}</div>
+      <div class="category">{{ s.airQuality?.aqiCategory || '—' }}</div>
+    </div>
+    <div class="pollutant">
+      <div class="label">Poluente dominante</div>
+      <div class="value">{{ s.airQuality?.mainPollutant || '—' }}</div>
+    </div>
+  </div>
   <div class="weather">
     <div>
       <div class="label">Condição</div>
@@ -7,18 +18,11 @@
     </div>
     <div>
       <div class="label">Temperatura</div>
-      <div class="value">
-        {{ ow.main?.temp ?? '—' }} °C
-        <span *ngIf="ow.main?.feels_like != null">(sensação {{ ow.main?.feels_like }} °C)</span>
-      </div>
+      <div class="value">{{ s.weather?.temperature ?? '—' }} °C</div>
     </div>
     <div>
       <div class="label">Umidade</div>
-      <div class="value">{{ ow.main?.humidity ?? '—' }} %</div>
-    </div>
-    <div>
-      <div class="label">Vento</div>
-      <div class="value">{{ ow.wind?.speed ?? '—' }} m/s</div>
+      <div class="value">{{ s.weather?.humidity ?? '—' }} %</div>
     </div>
   </div>
 </div>
