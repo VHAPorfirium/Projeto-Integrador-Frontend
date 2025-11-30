@@ -1,6 +1,6 @@
 import { NgModule, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
 import { BrowserModule, provideClientHydration, withEventReplay } from '@angular/platform-browser';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { AppRoutingModule } from './app-routing-module';
@@ -11,6 +11,7 @@ import { RecommendationCardsComponent } from './components/recommendation-cards/
 import { TimeSeriesChartComponent } from './components/time-series-chart/time-series-chart.component';
 import { MapViewComponent } from './components/map-view/map-view.component';
 import { DashboardPageComponent } from './pages/dashboard-page/dashboard-page.component';
+import { httpTimeoutRetryInterceptor } from './services/http.interceptor';
 
 @NgModule({
   declarations: [
@@ -32,7 +33,10 @@ import { DashboardPageComponent } from './pages/dashboard-page/dashboard-page.co
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
     provideClientHydration(withEventReplay()),
-    provideHttpClient(withFetch())
+    provideHttpClient(
+      withFetch(),
+      withInterceptors([httpTimeoutRetryInterceptor])
+    )
   ],
   bootstrap: [App]
 })

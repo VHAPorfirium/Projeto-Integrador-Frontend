@@ -1,6 +1,8 @@
 <div class="location-selector">
   <div class="input-row">
-    <input [formControl]="queryControl" type="text" placeholder="Buscar cidade..." />
+    <input [formControl]="queryControl" type="text" placeholder="Buscar cidade..." (focus)="showQuickSelection()"
+      (keydown.enter)="manualSearch()" />
+    <button type="button" class="search-btn" (click)="manualSearch()">Buscar</button>
     <button type="button" (click)="useMyLocation()">Usar minha localização</button>
   </div>
   <div class="suggestions" *ngIf="suggestions.length">
@@ -12,5 +14,3 @@
   </div>
   <div class="loading" *ngIf="loading">Carregando...</div>
 </div>
-
-

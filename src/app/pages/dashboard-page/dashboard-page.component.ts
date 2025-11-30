@@ -1,8 +1,9 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { DashboardService } from '../../services/dashboard.service';
 import { TimeSeriesService } from '../../services/timeseries.service';
 import { MapService } from '../../services/map.service';
 import { City, MapPoint, SummaryResponse, AirQualityPoint, WeatherPoint } from '../../models/api-models';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-dashboard-page',
@@ -10,7 +11,7 @@ import { City, MapPoint, SummaryResponse, AirQualityPoint, WeatherPoint } from '
   templateUrl: './dashboard-page.component.html',
   styleUrls: ['./dashboard-page.component.css']
 })
-export class DashboardPageComponent implements OnInit {
+export class DashboardPageComponent implements OnInit, OnDestroy {
   private readonly dashboard = inject(DashboardService);
   private readonly series = inject(TimeSeriesService);
   private readonly map = inject(MapService);
@@ -26,6 +27,11 @@ export class DashboardPageComponent implements OnInit {
 
   selectedCityId?: number | string;
 
+  private summarySub?: Subscription;
+  private airSeriesSub?: Subscription;
+  private weatherSeriesSub?: Subscription;
+  private mapSub?: Subscription;
+
   ngOnInit(): void {
     this.fetchMapPoints();
     if (navigator.geolocation) {
@@ -33,9 +39,7 @@ export class DashboardPageComponent implements OnInit {
         pos => {
           this.loadSummaryByLocation(pos.coords.latitude, pos.coords.longitude);
         },
-        () => {
-          // ask user to choose a city; do nothing
-        }
+        () => {}
       );
     }
   }
@@ -55,9 +59,10 @@ export class DashboardPageComponent implements OnInit {
   }
 
   private loadSummaryByCityId(cityId: number | string): void {
+    this.summarySub?.unsubscribe();
     this.loadingSummary = true;
     this.error = null;
-    this.dashboard.getSummaryByCityId(cityId).subscribe({
+    this.summarySub = this.dashboard.getSummaryByCityId(cityId).subscribe({
       next: (res) => {
         this.summary = res;
         this.loadingSummary = false;
@@ -71,13 +76,13 @@ export class DashboardPageComponent implements OnInit {
   }
 
   private loadSummaryByLocation(lat: number, lon: number): void {
+    this.summarySub?.unsubscribe();
     this.loadingSummary = true;
     this.error = null;
-    this.dashboard.getSummaryByLocation(lat, lon).subscribe({
+    this.summarySub = this.dashboard.getSummaryByLocation(lat, lon).subscribe({
       next: (res) => {
         this.summary = res;
         this.loadingSummary = false;
-        // We don't know id from summary? It includes city.id; use it if present
         const id = res?.city?.id;
         if (id !== undefined && id !== null) {
           this.selectedCityId = id;
@@ -96,8 +101,10 @@ export class DashboardPageComponent implements OnInit {
     const from = new Date(to.getTime() - 24 * 60 * 60 * 1000);
     const fromIso = from.toISOString();
     const toIso = to.toISOString();
+    this.airSeriesSub?.unsubscribe();
+    this.weatherSeriesSub?.unsubscribe();
     this.loadingSeries = true;
-    this.series.getAirQualitySeries(cityId, fromIso, toIso).subscribe({
+    this.airSeriesSub = this.series.getAirQualitySeries(cityId, fromIso, toIso).subscribe({
       next: (data) => {
         this.airSeries = data ?? [];
         this.loadingSeries = false;
@@ -107,7 +114,7 @@ export class DashboardPageComponent implements OnInit {
         this.loadingSeries = false;
       }
     });
-    this.series.getWeatherSeries(cityId, fromIso, toIso).subscribe({
+    this.weatherSeriesSub = this.series.getWeatherSeries(cityId, fromIso, toIso).subscribe({
       next: (data) => {
         this.weatherSeries = data ?? [];
       },
@@ -119,7 +126,7 @@ export class DashboardPageComponent implements OnInit {
 
   private fetchMapPoints(): void {
     this.loadingMap = true;
-    this.map.getMapPoints().subscribe({
+    this.mapSub = this.map.getMapPoints().subscribe({
       next: (pts) => {
         this.mapPoints = pts ?? [];
         this.loadingMap = false;
@@ -129,6 +136,13 @@ export class DashboardPageComponent implements OnInit {
         this.loadingMap = false;
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    this.summarySub?.unsubscribe();
+    this.airSeriesSub?.unsubscribe();
+    this.weatherSeriesSub?.unsubscribe();
+    this.mapSub?.unsubscribe();
   }
 }
 
