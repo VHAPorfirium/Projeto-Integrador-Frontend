@@ -7,6 +7,8 @@ stages:
 variables:
   IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
   npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  # Define o binário do Chrome para os testes do Angular
+  CHROME_BIN: /usr/bin/chromium
 
 cache:
   key: ${CI_COMMIT_REF_SLUG}
@@ -15,7 +17,6 @@ cache:
 
 build_job:
   stage: build
-  # Mantemos o Node 22 Alpine para o build
   image: node:22-alpine
   before_script:
     - npm ci
@@ -29,13 +30,19 @@ build_job:
 
 test_job:
   stage: test
-  # CORREÇÃO: Esta é uma tag válida no Docker Hub com Node 22.13 (que atende o requisito >22.12)
-  image: cypress/browsers:node-22.13.0-chrome-132.0.6834.83-1-ff-134.0-edge-132.0.2957.115-1
+  # MUDANÇA: Usamos node:22-bookworm (Debian) em vez de Alpine ou Cypress.
+  # O Debian facilita a instalação do Chromium compatível.
+  image: node:22-bookworm
   needs:
     - build_job
   before_script:
+    # Instala o Chromium e dependências necessárias para rodar o navegador
+    - apt-get update && apt-get install -y chromium
+    - echo "Node version:" && node -v
+    - echo "Chromium version:" && chromium --version
     - npm ci
   script:
+    # Roda os testes usando a variável CHROME_BIN configurada acima
     - npm run test:ci
 
 package_image:
@@ -54,7 +61,6 @@ package_image:
     - job: build_job
       artifacts: true
   script:
-    # Login seguro
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - docker build -t "$IMAGE_TAG" .
     - docker push "$IMAGE_TAG"
