@@ -7,6 +7,9 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "test:ci": "ng test --watch=false --browsers=ChromeHeadless",
+    "env:dev": "node scripts/create-env.mjs --mode=development",
+    "env:prod": "node scripts/create-env.mjs --mode=production",
     "serve:ssr:projetoIntegradorModulo5": "node dist/projetoIntegradorModulo5/server/server.mjs"
   },
   "prettier": {
