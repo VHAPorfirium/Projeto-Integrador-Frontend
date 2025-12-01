@@ -1,0 +1,42 @@
+<div class="location-selector">
+  <header class="selector-header">
+    <div>
+      <p class="eyebrow">Monitoramento nacional</p>
+      <h2>Escolha o município monitorado</h2>
+      <p class="muted">Busque pelo nome da cidade ou selecione uma capital brasileira.</p>
+    </div>
+    <button type="button" class="ghost" (click)="useMyLocation()">Buscar</button>
+  </header>
+
+  <label class="input-group">
+    <span>Nome da cidade</span>
+    <input [formControl]="queryControl" type="text" placeholder="Ex.: Rio Branco, AC" />
+  </label>
+
+  <div class="actions">
+    <button type="button" class="primary" (click)="toggleCapitals()">
+      {{ showCapitals ? 'Ocultar capitais' : 'Ver capitais brasileiras' }}
+    </button>
+    <span class="loading-chip" *ngIf="loading">Carregando...</span>
+  </div>
+
+  <div class="suggestions" *ngIf="suggestions.length">
+    <div class="list-title">Resultados encontrados</div>
+    <ul>
+      <li *ngFor="let c of suggestions" (click)="selectCity(c)">
+        <strong>{{ c.name }}</strong>
+        <span>{{ c.state }} • {{ c.country }}</span>
+      </li>
+    </ul>
+  </div>
+
+  <div class="capitals" *ngIf="showCapitals">
+    <div class="list-title">Capitais do Brasil</div>
+    <ul>
+      <li *ngFor="let c of capitals" (click)="selectCity(c)">
+        <strong>{{ c.name }}</strong>
+        <span>{{ c.state }}</span>
+      </li>
+    </ul>
+  </div>
+</div>
