@@ -15,7 +15,8 @@ cache:
 
 build_job:
   stage: build
-  image: node:20-alpine
+  # ATUALIZADO: Usando Node 22 para compatibilidade com o Angular CLI mais recente
+  image: node:22-alpine
   before_script:
     - npm ci
   script:
@@ -28,7 +29,9 @@ build_job:
 
 test_job:
   stage: test
-  image: cypress/browsers:node-20.14.0-chrome-126.0.6478.114-1-ff-127.0.1-edge-126.0.2592.61-1
+  # ATUALIZADO: Imagem Cypress com Node 22.12.0 e Chrome 131.
+  # Isso resolve o erro "Angular CLI requires a minimum Node.js version of v20.19 or v22.12"
+  image: cypress/browsers:node-22.12.0-chrome-131.0.6778.204-1-ff-133.0.3-edge-131.0.2903.99-1
   needs:
     - build_job
   before_script:
@@ -52,7 +55,7 @@ package_image:
     - job: build_job
       artifacts: true
   script:
-    # Ajuste de segurança: Login via stdin é mais seguro que a flag -p
+    # Login seguro usando stdin
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - docker build -t "$IMAGE_TAG" .
     - docker push "$IMAGE_TAG"
@@ -68,7 +71,8 @@ deploy_app:
     name: production
   script:
     - echo "Iniciando deploy da imagem $IMAGE_TAG"
-    - echo "Adicione aqui os comandos reais de deploy (kubectl/ssh/etc)."
+    # Adicione aqui os comandos reais de deploy (kubectl/ssh/etc).
+    - echo "Deploy placeholder finalizado."
   when: manual
   only:
     - main
