@@ -1,4 +1,5 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Component, OnInit, PLATFORM_ID, inject } from '@angular/core';
 import { DashboardService } from '../../services/dashboard.service';
 import { TimeSeriesService } from '../../services/timeseries.service';
 import { MapService } from '../../services/map.service';
@@ -13,11 +14,13 @@ import { environment } from '../../../environments/environment';
   styleUrls: ['./dashboard-page.component.css']
 })
 export class DashboardPageComponent implements OnInit {
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly dashboard = inject(DashboardService);
   private readonly series = inject(TimeSeriesService);
   private readonly map = inject(MapService);
   private readonly openWeather = inject(OpenWeatherService);
   readonly useOpenWeatherOnly = environment.useOpenWeatherOnly === true;
+  readonly isBrowser = isPlatformBrowser(this.platformId);
 
   summary?: SummaryResponse | null;
   mapPoints: MapPoint[] = [];
@@ -32,6 +35,9 @@ export class DashboardPageComponent implements OnInit {
   selectedCityId?: number | string;
 
   ngOnInit(): void {
+    if (!this.isBrowser) {
+      return;
+    }
     if (!this.useOpenWeatherOnly) {
       this.fetchMapPoints();
     }

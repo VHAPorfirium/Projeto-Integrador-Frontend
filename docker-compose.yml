@@ -1,7 +1,11 @@
 version: '3.8'
 services:
   web:
-    build: .
+    build:
+      context: .
+      args:
+        API_BASE_URL: http://localhost:8080/api
+        OPENWEATHER_API_KEY: cb21b7d2b606a0dec9828636e0844625
     ports:
       - "4000:4000"
     environment:
