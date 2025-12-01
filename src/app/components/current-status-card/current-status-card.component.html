@@ -6,10 +6,6 @@
       <p class="muted">{{ s.city.country }}</p>
     </div>
     <div class="aqi-wrapper">
-      <div class="aqi-value">
-        <span>AQI</span>
-        <strong>{{ s.airQuality?.aqiValue ?? '—' }}</strong>
-      </div>
       <div [ngClass]="aqiClass(s.airQuality?.aqiCategory)">
         {{ s.airQuality?.aqiCategory || 'Sem dado' }}
       </div>
