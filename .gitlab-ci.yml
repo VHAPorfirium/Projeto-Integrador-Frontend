@@ -28,7 +28,7 @@ build_job:
 
 test_job:
   stage: test
-  image: cypress/browsers:node20.11.1-chrome129-ff118
+  image: cypress/browsers:node-20.14.0-chrome-126.0.6478.114-1-ff-127.0.1-edge-126.0.2592.61-1
   needs:
     - build_job
   before_script:
@@ -52,7 +52,8 @@ package_image:
     - job: build_job
       artifacts: true
   script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    # Ajuste de segurança: Login via stdin é mais seguro que a flag -p
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - docker build -t "$IMAGE_TAG" .
     - docker push "$IMAGE_TAG"
   only:
