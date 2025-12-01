@@ -5,37 +5,14 @@
       <h1>{{ header.city.name }}, {{ header.city.state }}</h1>
       <p class="subtitle">{{ header.city.country }}</p>
     </div>
-    <div class="header-highlights">
-      <div class="highlight">
-        <span>Índice de qualidade</span>
-        <strong>{{ header.airQuality?.aqiValue ?? '—' }}</strong>
-        <small>{{ header.airQuality?.aqiCategory || 'Sem classificação' }}</small>
-      </div>
-      <div class="highlight">
-        <span>Poluente dominante</span>
-        <strong>{{ header.airQuality?.mainPollutant || '—' }}</strong>
-        <small>Última coleta disponível</small>
-      </div>
-    </div>
   </section>
-
-  <div class="card selector-card">
-    <app-location-selector
-      (citySelected)="onCitySelected($event)"
-      (locationRequested)="onLocationRequested($event)"
-    ></app-location-selector>
-  </div>
 
   <ng-container *ngIf="!loadingSummary; else summaryLoading">
     <div class="status-grid">
-      <app-current-status-card
-        [summary]="useOpenWeatherOnly ? null : summary"
-        [openWeather]="useOpenWeatherOnly ? openWeatherCurrent : null"
-      ></app-current-status-card>
-      <app-recommendation-cards
-        *ngIf="!useOpenWeatherOnly"
-        [recommendations]="summary?.recommendations"
-      ></app-recommendation-cards>
+      <app-current-status-card [summary]="useOpenWeatherOnly ? null : summary"
+        [openWeather]="useOpenWeatherOnly ? openWeatherCurrent : null"></app-current-status-card>
+      <app-recommendation-cards *ngIf="!useOpenWeatherOnly"
+        [recommendations]="summary?.recommendations"></app-recommendation-cards>
     </div>
   </ng-container>
   <ng-template #summaryLoading>
@@ -45,18 +22,6 @@
   <div class="error" *ngIf="error">{{ error }}</div>
 
   <div class="content-grid" *ngIf="!useOpenWeatherOnly">
-    <div class="card fill">
-      <app-time-series-chart
-        [airSeries]="airSeries"
-        [weatherSeries]="weatherSeries"
-      ></app-time-series-chart>
-    </div>
-
-    <div class="card fill">
-      <app-map-view
-        [points]="mapPoints"
-        (cityClicked)="onMarkerCitySelected($event)"
-      ></app-map-view>
-    </div>
+    <app-map-view [points]="mapPoints" (cityClicked)="onMarkerCitySelected($event)"></app-map-view>
   </div>
 </div>

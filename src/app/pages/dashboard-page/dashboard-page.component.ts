@@ -1,11 +1,12 @@
 import { isPlatformBrowser } from '@angular/common';
-import { Component, OnInit, PLATFORM_ID, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, PLATFORM_ID, inject } from '@angular/core';
 import { DashboardService } from '../../services/dashboard.service';
 import { TimeSeriesService } from '../../services/timeseries.service';
 import { MapService } from '../../services/map.service';
 import { City, MapPoint, SummaryResponse, AirQualityPoint, WeatherPoint } from '../../models/api-models';
 import { OpenWeatherService, OpenWeatherCurrentResponse } from '../../services/openweather.service';
 import { environment } from '../../../environments/environment';
+import { finalize, Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-dashboard-page',
@@ -13,8 +14,10 @@ import { environment } from '../../../environments/environment';
   templateUrl: './dashboard-page.component.html',
   styleUrls: ['./dashboard-page.component.css']
 })
-export class DashboardPageComponent implements OnInit {
+
+export class DashboardPageComponent implements OnInit, OnDestroy {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly dashboard = inject(DashboardService);
   private readonly series = inject(TimeSeriesService);
   private readonly map = inject(MapService);
@@ -33,6 +36,7 @@ export class DashboardPageComponent implements OnInit {
   error?: string | null;
 
   selectedCityId?: number | string;
+  private summarySub?: Subscription;
 
   ngOnInit(): void {
     if (!this.isBrowser) {
@@ -59,6 +63,10 @@ export class DashboardPageComponent implements OnInit {
         }
       );
     }
+  }
+
+  ngOnDestroy(): void {
+    this.summarySub?.unsubscribe();
   }
 
   onCitySelected(city: City): void {
@@ -95,19 +103,28 @@ export class DashboardPageComponent implements OnInit {
     if (this.useOpenWeatherOnly) {
       return;
     }
+    this.summarySub?.unsubscribe();
     this.loadingSummary = true;
     this.error = null;
-    this.dashboard.getSummaryByCityId(cityId).subscribe({
-      next: (res) => {
-        this.summary = res;
-        this.loadingSummary = false;
-        this.loadSeries(cityId);
-      },
-      error: () => {
-        this.error = 'Falha ao carregar resumo.';
-        this.loadingSummary = false;
-      }
-    });
+    this.summarySub = this.dashboard
+      .getSummaryByCityId(cityId)
+      .pipe(
+        finalize(() => {
+          this.loadingSummary = false;
+          this.cdr.detectChanges();
+        })
+      )
+      .subscribe({
+        next: (res) => {
+          this.summary = res;
+          this.loadSeries(cityId);
+          this.cdr.detectChanges();
+        },
+        error: () => {
+          this.error = 'Falha ao carregar resumo.';
+          this.cdr.detectChanges();
+        }
+      });
   }
 
   private loadSummaryByLocation(lat: number, lon: number): void {
@@ -118,23 +135,32 @@ export class DashboardPageComponent implements OnInit {
       this.loadingSummary = false;
       return;
     }
+    this.summarySub?.unsubscribe();
     this.loadingSummary = true;
     this.error = null;
-    this.dashboard.getSummaryByLocation(lat, lon).subscribe({
-      next: (res) => {
-        this.summary = res;
-        this.loadingSummary = false;
-        const id = res?.city?.id;
-        if (id !== undefined && id !== null) {
-          this.selectedCityId = id;
-          this.loadSeries(id);
+    this.summarySub = this.dashboard
+      .getSummaryByLocation(lat, lon)
+      .pipe(
+        finalize(() => {
+          this.loadingSummary = false;
+          this.cdr.detectChanges();
+        })
+      )
+      .subscribe({
+        next: (res) => {
+          this.summary = res;
+          const id = res?.city?.id;
+          if (id !== undefined && id !== null) {
+            this.selectedCityId = id;
+            this.loadSeries(id);
+          }
+          this.cdr.detectChanges();
+        },
+        error: () => {
+          this.error = 'Falha ao carregar resumo por localização.';
+          this.cdr.detectChanges();
         }
-      },
-      error: () => {
-        this.error = 'Falha ao carregar resumo por localização.';
-        this.loadingSummary = false;
-      }
-    });
+      });
   }
 
   private fetchOpenWeather(lat: number, lon: number): void {
