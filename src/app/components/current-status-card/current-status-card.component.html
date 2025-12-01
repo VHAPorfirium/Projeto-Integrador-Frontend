@@ -1,0 +1,138 @@
+<div class="status-card" *ngIf="summary as s; else openWeatherTpl">
+  <header class="card-header">
+    <div>
+      <p class="eyebrow">Situação atual</p>
+      <h2>{{ s.city.name }} - {{ s.city.state }}</h2>
+      <p class="muted">{{ s.city.country }}</p>
+    </div>
+    <div class="aqi-wrapper">
+      <div [ngClass]="aqiClass(s.airQuality?.aqiCategory)">
+        {{ s.airQuality?.aqiCategory || 'Sem dado' }}
+      </div>
+    </div>
+  </header>
+
+  <div class="quick-stats">
+    <div class="stat">
+      <span>Poluente dominante</span>
+      <strong>{{ s.airQuality?.mainPollutant || '—' }}</strong>
+    </div>
+    <div class="stat">
+      <span>Temperatura</span>
+      <strong>
+        {{ formatNumber(s.weather?.temperature) }}
+        <small *ngIf="s.weather?.temperature != null">°C</small>
+      </strong>
+    </div>
+    <div class="stat">
+      <span>Umidade relativa</span>
+      <strong>
+        {{ formatNumber(s.weather?.humidity, '1.0-0') }}
+        <small *ngIf="s.weather?.humidity != null">%</small>
+      </strong>
+    </div>
+    <div class="stat">
+      <span>Pressão</span>
+      <strong>
+        {{ formatNumber(s.weather?.pressure, '1.0-0') }}
+        <small *ngIf="s.weather?.pressure != null">hPa</small>
+      </strong>
+    </div>
+  </div>
+
+  <h3 class="section-title">Indicadores de qualidade do ar</h3>
+  <div class="metrics-grid">
+    <div class="metric" *ngFor="let metric of pollutantMetrics">
+      <span>{{ metric.label }}</span>
+      <strong>
+        {{ metric.display }}
+        <small *ngIf="metric.unit && metric.display !== '—'">{{ metric.unit }}</small>
+      </strong>
+    </div>
+  </div>
+
+  <h3 class="section-title">Condições meteorológicas</h3>
+  <div class="metrics-grid weather">
+    <div class="metric" *ngFor="let metric of weatherMetrics">
+      <span>{{ metric.label }}</span>
+      <strong>
+        {{ metric.display }}
+        <small *ngIf="metric.unit && metric.display !== '—'">{{ metric.unit }}</small>
+      </strong>
+    </div>
+  </div>
+</div>
+
+<ng-template #openWeatherTpl>
+  <div class="status-card" *ngIf="openWeather as ow; else emptyState">
+    <header class="card-header">
+      <div>
+        <p class="eyebrow">Condição geral</p>
+        <h2>{{ ow.name }} <span *ngIf="ow.sys?.country">- {{ ow.sys?.country }}</span></h2>
+        <p class="muted">{{ ow.weather?.[0]?.description || 'Sem descrição' }}</p>
+      </div>
+    </header>
+    <div class="quick-stats">
+      <div class="stat">
+        <span>Temperatura</span>
+        <strong>
+          {{ ow.main?.temp ?? '—' }}
+          <small *ngIf="ow.main?.temp != null">°C</small>
+        </strong>
+      </div>
+      <div class="stat">
+        <span>Sensação térmica</span>
+        <strong>
+          {{ ow.main?.feels_like ?? '—' }}
+          <small *ngIf="ow.main?.feels_like != null">°C</small>
+        </strong>
+      </div>
+      <div class="stat">
+        <span>Umidade</span>
+        <strong>
+          {{ ow.main?.humidity ?? '—' }}
+          <small *ngIf="ow.main?.humidity != null">%</small>
+        </strong>
+      </div>
+      <div class="stat">
+        <span>Pressão</span>
+        <strong>
+          {{ ow.main?.pressure ?? '—' }}
+          <small *ngIf="ow.main?.pressure != null">hPa</small>
+        </strong>
+      </div>
+    </div>
+    <div class="metrics-grid weather">
+      <div class="metric">
+        <span>Vento</span>
+        <strong>
+          {{ formatNumber(toKmH(ow.wind?.speed)) }}
+          <small *ngIf="ow.wind?.speed != null">km/h</small>
+        </strong>
+      </div>
+      <div class="metric">
+        <span>Direção do vento</span>
+        <strong>{{ ow.wind?.deg != null ? ow.wind?.deg + '°' : '—' }}</strong>
+      </div>
+      <div class="metric">
+        <span>Nebulosidade</span>
+        <strong>
+          {{ ow.clouds?.all ?? '—' }}
+          <small *ngIf="ow.clouds?.all != null">%</small>
+        </strong>
+      </div>
+      <div class="metric">
+        <span>Visibilidade</span>
+        <strong>
+          {{ ow.visibility != null ? ((ow.visibility / 1000) | number:'1.0-1') : '—' }}
+          <small *ngIf="ow.visibility != null">km</small>
+        </strong>
+      </div>
+    </div>
+  </div>
+  <ng-template #emptyState>
+    <div class="status-card empty">
+      <p>Selecione uma cidade para visualizar os indicadores.</p>
+    </div>
+  </ng-template>
+</ng-template>
