@@ -1,0 +1,73 @@
+stages:
+  - build
+  - test
+  - package
+  - deploy
+
+variables:
+  IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - .npm/
+
+build_job:
+  stage: build
+  image: node:20-alpine
+  before_script:
+    - npm ci
+  script:
+    - npm run env:prod
+    - npm run build
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - dist/
+
+test_job:
+  stage: test
+  image: cypress/browsers:node20.11.1-chrome129-ff118
+  needs:
+    - build_job
+  before_script:
+    - npm ci
+  script:
+    - npm run test:ci
+
+package_image:
+  stage: package
+  image: docker:20.10.12
+  services:
+    - name: docker:20.10.12-dind
+      command:
+        - "--tls=false"
+  variables:
+    DOCKER_DRIVER: overlay2
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  needs:
+    - job: test_job
+    - job: build_job
+      artifacts: true
+  script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker build -t "$IMAGE_TAG" .
+    - docker push "$IMAGE_TAG"
+  only:
+    - main
+
+deploy_app:
+  stage: deploy
+  image: alpine:3.20
+  needs:
+    - package_image
+  environment:
+    name: production
+  script:
+    - echo "Iniciando deploy da imagem $IMAGE_TAG"
+    - echo "Adicione aqui os comandos reais de deploy (kubectl/ssh/etc)."
+  when: manual
+  only:
+    - main
