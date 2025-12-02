@@ -1,0 +1,15 @@
+{
+  "functions": {
+    "api/server.ts": {
+      "runtime": "nodejs20.x",
+      "includeFiles": "dist/projetoIntegradorModulo5/**"
+    }
+  },
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "api/server.ts"
+    }
+  ]
+}
+
