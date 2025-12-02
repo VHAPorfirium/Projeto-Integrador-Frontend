@@ -93,6 +93,9 @@ O script `scripts/create-env.mjs` gera `src/environments/environment.ts` (ou `.p
 | `OPENWEATHER_API_KEY` | `cb21...` (chave demo) | Token para consultas ao OpenWeather |
 | `USE_OPENWEATHER_ONLY` | `false` | Quando `true`, ignora backend e usa somente OpenWeather |
 
+- **Como criar rapidamente**: copie `env.sample` para `.env` e ajuste os valores. Em terminais POSIX (`bash`, WSL), rode `export $(cat .env | xargs) && npm run env:dev`. No PowerShell, use `Get-Content .env | ForEach-Object { $n,$v = $_ -split '='; $env:$n = $v }`.
+- `.env` permanece fora do Git (já ignorado); apenas `env.sample` sob versionamento para referência.
+
 ### Criando arquivos de ambiente
 ```bash
 # Desenvolvimento (gera src/environments/environment.ts)
@@ -125,6 +128,24 @@ set OPENWEATHER_API_KEY=SuaChave
 npm run env:dev && npm start
 ```
 O dashboard passa a depender somente das coordenadas obtidas pelo navegador ou pela busca manual.
+
+## Deploy na Vercel (SSR)
+1. **Variáveis de ambiente**  
+   - Em `Settings > Environment Variables`, cadastre `API_BASE_URL`, `OPENWEATHER_BASE_URL`, `OPENWEATHER_API_KEY` e `USE_OPENWEATHER_ONLY`. Repita para Production/Preview/Development conforme necessário.
+2. **Build Command**  
+   - O `package.json` agora executa `npm run env:prod` antes de `npm run build` (script `prebuild`), garantindo a geração do `environment.prod.ts`. Na Vercel, mantenha:
+     - Install Command: `npm ci`
+     - Build Command: `npm run build`
+3. **SSR handler**  
+   - O arquivo `api/server.ts` carrega o bundle `dist/projetoIntegradorModulo5/server/server.mjs` gerado pelo Angular Universal e executa o Express interno.
+   - `vercel.json` direciona todas as rotas para essa função e garante runtime `nodejs20.x`, incluindo toda a pasta `dist`.
+4. **Teste local antes do deploy**
+   ```bash
+   npm run env:prod
+   npm run build
+   npm run serve:ssr:projetoIntegradorModulo5
+   ```
+   Se a aplicação responder em `http://localhost:4000`, o mesmo fluxo funcionará na Vercel.
 
 ## Build, testes e SSR
 - **Build SPA**: `npm run build` (cria `dist/projetoIntegradorModulo5/browser`).
