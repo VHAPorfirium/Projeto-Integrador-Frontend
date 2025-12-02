@@ -137,7 +137,7 @@ O dashboard passa a depender somente das coordenadas obtidas pelo navegador ou p
      - Install Command: `npm ci`
      - Build Command: `npm run build`
 3. **SSR handler**  
-   - O arquivo `api/server.ts` carrega o bundle `dist/projetoIntegradorModulo5/server/server.mjs` gerado pelo Angular Universal e executa o Express interno.
+   - O arquivo `api/server.js` carrega o bundle `dist/projetoIntegradorModulo5/server/server.mjs` gerado pelo Angular Universal e executa o Express interno.
    - `vercel.json` direciona todas as rotas para essa função e garante runtime `nodejs20.x`, incluindo toda a pasta `dist`.
 4. **Teste local antes do deploy**
    ```bash
